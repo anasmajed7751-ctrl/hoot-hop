@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hoot Hop 🦉</title>
+  <meta name="theme-color" content="#0b1628" />
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b1628;
+      font-family: 'Cairo', sans-serif;
+      color: #f8fafc;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    .pop { animation: pop .35s cubic-bezier(.2,1.6,.4,1); }
+    @keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    .logo-letter {
+      display: inline-block;
+      background: linear-gradient(180deg, #f0abfc, #a78bfa 55%, #6366f1);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: bounceLetter 2.2s ease-in-out infinite;
+      text-shadow: none;
+      filter: drop-shadow(0 0 18px rgba(167,139,250,0.45));
+    }
+    @keyframes bounceLetter {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .owl-float { animation: owlFloat 2.6s ease-in-out infinite; display: inline-block; }
+    @keyframes owlFloat {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-14px) rotate(4deg); }
+    }
+    .coin-chip {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .skin-card { transition: transform .15s ease, border-color .15s ease; }
+    .skin-card:active { transform: scale(.96); }
+    .skin-card.selected { border-color: #a78bfa !important; box-shadow: 0 0 18px rgba(167,139,250,.35); }
+  </style>
+</head>
+<body class="relative w-full h-full bg-[#0b1628]">
+
+  <!-- لوحة الرسم الرئيسية -->
+  <canvas id="flappyCanvas"></canvas>
+
+  <!-- الشريط العلوي -->
+  <div class="pointer-events-none fixed inset-x-0 top-0 z-10 p-4 max-w-2xl mx-auto flex items-center justify-between gap-2">
+    <div class="flex items-center gap-3 bg-slate-900/85 backdrop-blur-md border border-violet-500/30 px-4 py-2 rounded-2xl shadow-xl">
+      <div class="text-center">
+        <div class="text-[11px] text-slate-400 font-bold">النقاط</div>
+        <div id="scoreDisplay" class="text-2xl sm:text-3xl font-black text-white leading-none">0</div>
+      </div>
+      <div class="h-7 w-[1px] bg-slate-700"></div>
+      <div class="text-center">
+        <div class="text-[11px] text-amber-400 font-bold">الأفضل</div>
+        <div id="bestDisplay" class="text-lg sm:text-xl font-extrabold text-amber-300 leading-none">0</div>
+      </div>
+      <div class="h-7 w-[1px] bg-slate-700"></div>
+      <div class="text-center">
+        <div class="text-[11px] text-yellow-500 font-bold">🪙 العملات</div>
+        <div id="coinDisplay" class="text-lg sm:text-xl font-extrabold coin-chip leading-none">0</div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="pauseBtn" type="button" aria-label="إيقاف مؤقت"
+        class="pointer-events-auto hidden items-center justify-center w-10 h-10 rounded-2xl bg-slate-900/85 border border-slate-700/80 text-slate-300 hover:text-white active:scale-95">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="soundToggle" type="button" aria-label="الصوت"
+        class="pointer-events-auto flex items-center justify-center w-10 h-10 rounded-2xl bg-slate-900/85 border border-slate-700/80 text-slate-300 hover:text-white active:scale-95">
+        <svg id="iconOn" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+        </svg>
+        <svg id="iconOff" class="w-5 h-5 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- القائمة الرئيسية -->
+  <div id="menuScreen" class="fixed inset-0 z-20 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-sm text-center pop">
+      <div class="text-6xl mb-1 owl-float">🦉</div>
+      <h1 class="text-5xl font-black mb-1" dir="ltr" id="logoText"></h1>
+      <div class="text-sm text-violet-300 font-bold mb-6">قفزة البومة في الغابة الليلية 🌙</div>
+
+      <div class="flex flex-col gap-3 px-4">
+        <button id="menuPlayBtn" type="button"
+          class="w-full py-4 rounded-2xl font-black text-xl text-slate-950 bg-gradient-to-l from-violet-400 to-fuchsia-400 hover:brightness-110 shadow-[0_0_30px_rgba(167,139,250,0.45)] transition active:scale-95">
+          🎮 العب
+        </button>
+        <div class="grid grid-cols-2 gap-3">
+          <button id="menuShopBtn" type="button"
+            class="py-3 rounded-2xl font-black text-base text-white bg-slate-800/90 border border-violet-500/40 hover:border-violet-400 transition active:scale-95">
+            🦉 الأشكال
+          </button>
+          <button id="menuBoardBtn" type="button"
+            class="py-3 rounded-2xl font-black text-base text-white bg-slate-800/90 border border-amber-500/40 hover:border-amber-400 transition active:scale-95">
+            🏆 النتائج
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-5 inline-flex items-center gap-2 bg-slate-900/80 border border-yellow-500/30 rounded-full px-4 py-1.5">
+        <span class="text-lg">🪙</span>
+        <span id="menuCoins" class="font-black coin-chip text-lg">0</span>
+        <span class="text-[11px] text-slate-400 font-bold">رصيدك</span>
+      </div>
+      <div id="gamesCount" class="text-[11px] text-slate-500 font-bold mt-3"></div>
+    </div>
+  </div>
+
+  <!-- متجر الأشكال -->
+  <div id="shopScreen" class="hidden fixed inset-0 z-20 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-slate-900/95 border border-violet-500/40 rounded-3xl p-5 text-center shadow-2xl pop max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-1">
+        <button id="shopBackBtn" type="button" class="text-slate-400 hover:text-white font-black text-sm px-3 py-1.5 rounded-xl bg-slate-800/80 active:scale-95">→ رجوع</button>
+        <h2 class="text-xl font-black text-white">🛍️ متجر البومة</h2>
+        <div class="flex items-center gap-1 bg-slate-800/80 rounded-xl px-2.5 py-1.5">
+          <span>🪙</span><span id="shopCoins" class="font-black coin-chip text-sm">0</span>
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-400 font-bold mb-3">اجمع العملات أثناء اللعب وافتح أشكال جديدة — الأشكال النادرة 💎 بالشراء فقط</p>
+      <div class="grid grid-cols-2 gap-2 mb-4">
+        <button id="tabSkins" type="button">🦉 الأشكال</button>
+        <button id="tabHats" type="button">🎩 القبعات</button>
+      </div>
+      <div id="skinsGrid" class="grid grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- لوحة النتائج -->
+  <div id="boardScreen" class="hidden fixed inset-0 z-20 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="w-full max-w-sm bg-slate-900/95 border border-amber-500/40 rounded-3xl p-5 text-center shadow-2xl pop">
+      <div class="flex items-center justify-between mb-4">
+        <button id="boardBackBtn" type="button" class="text-slate-400 hover:text-white font-black text-sm px-3 py-1.5 rounded-xl bg-slate-800/80 active:scale-95">→ رجوع</button>
+        <h2 class="text-xl font-black text-white">🏆 أفضل النتائج</h2>
+        <div class="w-14"></div>
+      </div>
+      <div id="boardList" class="flex flex-col gap-2"></div>
+    </div>
+  </div>
+
+  <!-- شاشة الإيقاف المؤقت -->
+  <div id="pauseScreen" class="hidden fixed inset-0 z-20 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="w-full max-w-xs bg-slate-900/95 border border-violet-500/40 rounded-3xl p-6 text-center shadow-2xl pop">
+      <div class="text-4xl mb-2">⏸️</div>
+      <h2 class="text-2xl font-black text-white mb-5">استراحة البومة</h2>
+      <button id="resumeBtn" type="button"
+        class="w-full py-3 rounded-2xl font-black text-base text-slate-950 bg-gradient-to-l from-violet-400 to-fuchsia-400 hover:brightness-110 transition active:scale-95 mb-2.5">
+        ▶️ أكمل الطيران
+      </button>
+      <button id="quitToMenuBtn" type="button"
+        class="w-full py-3 rounded-2xl font-black text-base text-white bg-slate-800/90 border border-slate-700 hover:border-slate-500 transition active:scale-95">
+        🏠 القائمة الرئيسية
+      </button>
+    </div>
+  </div>
+
+  <!-- شاشة الخسارة -->
+  <div id="overScreen" class="hidden fixed inset-0 z-20 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="w-full max-w-xs bg-slate-900/95 border-2 border-rose-500/70 rounded-3xl p-6 text-center shadow-2xl pop">
+      <h2 id="overTitle" class="text-2xl font-black text-rose-400 mb-1">خسرت!</h2>
+      <p id="overReason" class="text-xs text-slate-300 font-bold mb-3">اصطدمت بالعقبة</p>
+      <div id="medalBox" class="hidden mb-4">
+        <div id="medalIcon" class="text-4xl mb-1"></div>
+        <div id="medalText" class="text-sm font-black"></div>
+      </div>
+      <div class="grid grid-cols-3 gap-2 mb-4">
+        <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-2.5">
+          <div class="text-[11px] text-slate-400 font-bold">النقاط</div>
+          <div id="finalScore" class="text-xl font-black text-white">0</div>
+        </div>
+        <div class="bg-slate-800/90 border border-amber-500/30 rounded-2xl p-2.5">
+          <div class="text-[11px] text-amber-400 font-bold">الأفضل</div>
+          <div id="finalBest" class="text-xl font-black text-amber-300">0</div>
+        </div>
+        <div class="bg-slate-800/90 border border-yellow-500/30 rounded-2xl p-2.5">
+          <div class="text-[11px] text-yellow-500 font-bold">🪙 جمعت</div>
+          <div id="finalCoins" class="text-xl font-black coin-chip">0</div>
+        </div>
+      </div>
+      <div id="newRecord" class="hidden mb-4 text-xs font-black text-violet-300 bg-violet-500/10 border border-violet-500/40 rounded-xl py-2">🎉 رقم قياسي جديد!</div>
+      <button id="retryPlayBtn" type="button"
+        class="w-full py-3 rounded-2xl font-black text-base text-slate-950 bg-gradient-to-l from-amber-400 to-orange-400 hover:brightness-110 transition active:scale-95 mb-2.5">
+        محاولة جديدة
+      </button>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="shareBtn" type="button"
+          class="py-3 rounded-2xl font-black text-sm text-white bg-gradient-to-l from-sky-500 to-indigo-500 hover:brightness-110 transition active:scale-95">
+          📤 تحدى أصدقائك
+        </button>
+        <button id="overMenuBtn" type="button"
+          class="py-3 rounded-2xl font-black text-sm text-white bg-slate-800/90 border border-slate-700 hover:border-slate-500 transition active:scale-95">
+          🏠 القائمة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= إعداد اللوحة =================
+    const canvas = document.getElementById('flappyCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function handleResize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    // عناصر الواجهة
+    const $ = (id) => document.getElementById(id);
+    const scoreDisplay = $('scoreDisplay');
+    const bestDisplay = $('bestDisplay');
+    const coinDisplay = $('coinDisplay');
+    const menuScreen = $('menuScreen');
+    const shopScreen = $('shopScreen');
+    const boardScreen = $('boardScreen');
+    const pauseScreen = $('pauseScreen');
+    const overScreen = $('overScreen');
+    const pauseBtn = $('pauseBtn');
+
+    // الشعار المتحرك حرف حرف
+    const logoText = $('logoText');
+    'HOOT HOP'.split('').forEach((ch, i) => {
+      const span = document.createElement('span');
+      span.className = 'logo-letter';
+      span.style.animationDelay = (i * 0.09) + 's';
+      span.textContent = ch === ' ' ? '\u00A0' : ch;
+      logoText.appendChild(span);
+    });
+
+    // ================= الصوت =================
+    let audioCtx = null;
+    let muted = localStorage.getItem('hoot_hop_muted') === '1';
+    updateSoundIcon();
+
+    function updateSoundIcon() {
+      $('iconOn').classList.toggle('hidden', muted);
+      $('iconOff').classList.toggle('hidden', !muted);
+    }
+
+    function playTone(freq, type, dur, vol = 0.11, endFreq = null) {
+      if (muted) return;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, audioCtx.currentTime + dur);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function playHoot() {
+      playTone(340, 'sine', 0.14, 0.12, 300);
+      setTimeout(() => playTone(300, 'sine', 0.2, 0.12, 240), 130);
+    }
+
+    function playCoin() {
+      playTone(880, 'square', 0.07, 0.07, 1320);
+      setTimeout(() => playTone(1320, 'square', 0.09, 0.06), 70);
+    }
+
+    $('soundToggle').addEventListener('click', (e) => {
+      e.stopPropagation();
+      muted = !muted;
+      localStorage.setItem('hoot_hop_muted', muted ? '1' : '0');
+      updateSoundIcon();
+    });
+
+    // ================= أشكال البومة =================
+    const SKINS = [
+      { id: 'violet', name: 'البومة البنفسجية', price: 0,         body: '#8b7ab8', belly: '#d9d0f0', wing: '#5b4a8a', ear: '#7c6aa8', beak: '#f59e0b', trail: null },
+      { id: 'ash',    name: 'البومة الرمادية',  price: 0,         body: '#94a3b8', belly: '#e2e8f0', wing: '#64748b', ear: '#7d8ea3', beak: '#f59e0b', trail: null },
+      { id: 'barn',   name: 'بومة الحظيرة',     price: 30,        body: '#a87b4f', belly: '#f3e5cf', wing: '#7a5636', ear: '#8f6a44', beak: '#f59e0b', trail: null },
+      { id: 'mint',   name: 'بومة النعناع',     price: 45,        body: '#5eead4', belly: '#ccfbf1', wing: '#2dd4bf', ear: '#45cbb6', beak: '#f59e0b', trail: null },
+      { id: 'snow',   name: 'البومة الثلجية',   price: 60,        body: '#e8edf5', belly: '#ffffff', wing: '#b8c4d8', ear: '#cfd9e8', beak: '#f59e0b', trail: null },
+      { id: 'rose',   name: 'البومة الوردية',   price: 80,        body: '#f472b6', belly: '#fbcfe8', wing: '#db2777', ear: '#e7559f', beak: '#f59e0b', trail: null },
+      { id: 'forest', name: 'بومة الغابة',      price: 100,       body: '#4d7c5a', belly: '#cfe8d4', wing: '#356048', ear: '#3f6e50', beak: '#fbbf24', trail: null },
+      { id: 'ruby',   name: 'بومة الياقوت',     price: 140,       body: '#dc2626', belly: '#fecaca', wing: '#991b1b', ear: '#b91c1c', beak: '#fbbf24', trail: null },
+      { id: 'sky',    name: 'البومة السماوية',  price: 180,       body: '#38bdf8', belly: '#e0f2fe', wing: '#0284c7', ear: '#0ea5e9', beak: '#f59e0b', trail: null },
+      { id: 'golden', name: 'البومة الذهبية',   price: 'premium', body: '#eab308', belly: '#fef08a', wing: '#ca8a04', ear: '#d4a017', beak: '#ea580c', trail: 'gold' },
+      { id: 'shadow', name: 'بومة الظل',        price: 'premium', body: '#1e293b', belly: '#475569', wing: '#0f172a', ear: '#334155', beak: '#a78bfa', trail: 'shadow' },
+      { id: 'fire',   name: 'بومة النار 🔥',    price: 'premium', body: '#ea580c', belly: '#fdba74', wing: '#c2410c', ear: '#f97316', beak: '#fbbf24', trail: 'fire' },
+      { id: 'galaxy', name: 'بومة المجرة 🌌',   price: 'premium', body: '#312e81', belly: '#818cf8', wing: '#1e1b4b', ear: '#4338ca', beak: '#e879f9', trail: 'galaxy' },
+    ];
+
+    // ================= القبعات والإكسسوارات =================
+    // كل دالة draw ترسم بالنسبة لمركز البومة (0,0) — قمة الرأس تقريباً y=-16
+    const HATS = [
+      { id: 'none', name: 'بدون قبعة', price: 0, draw: null },
+      { id: 'party', name: 'قبعة حفلة 🎉', price: 25, draw(c) {
+        c.fillStyle = '#f472b6';
+        c.beginPath(); c.moveTo(-8, -14); c.lineTo(8, -14); c.lineTo(1, -32); c.closePath(); c.fill();
+        c.strokeStyle = '#fde047'; c.lineWidth = 2.5;
+        c.beginPath(); c.moveTo(-5, -21); c.lineTo(5, -23); c.stroke();
+        c.beginPath(); c.moveTo(-2.5, -27); c.lineTo(3.5, -28.5); c.stroke();
+        c.fillStyle = '#fde047';
+        c.beginPath(); c.arc(1, -32, 3.2, 0, Math.PI * 2); c.fill();
+      }},
+      { id: 'bow', name: 'فيونكة 🎀', price: 40, draw(c) {
+        c.fillStyle = '#fb7185';
+        c.beginPath(); c.moveTo(-6, -16); c.lineTo(-15, -21); c.lineTo(-15, -10); c.closePath(); c.fill();
+        c.beginPath(); c.moveTo(-6, -16); c.lineTo(3, -21); c.lineTo(3, -10); c.closePath(); c.fill();
+        c.fillStyle = '#e11d48';
+        c.beginPath(); c.arc(-6, -15.5, 3, 0, Math.PI * 2); c.fill();
+      }},
+      { id: 'sunglasses', name: 'نظارة شمسية 🕶️', price: 60, draw(c) {
+        c.fillStyle = '#0f172a';
+        c.beginPath(); c.roundRect(-11, -9.5, 10, 8, 3); c.fill();
+        c.beginPath(); c.roundRect(2, -9.5, 10, 8, 3); c.fill();
+        c.fillRect(-2, -7.5, 5, 2.5);
+        c.fillStyle = 'rgba(255,255,255,0.35)';
+        c.fillRect(-9, -8.5, 3, 2.5);
+        c.fillRect(4, -8.5, 3, 2.5);
+      }},
+      { id: 'santa', name: 'قبعة سانتا 🎄', price: 80, draw(c) {
+        c.fillStyle = '#dc2626';
+        c.beginPath(); c.moveTo(-10, -13); c.lineTo(10, -13); c.lineTo(-3, -33); c.closePath(); c.fill();
+        c.fillStyle = '#f8fafc';
+        c.beginPath(); c.roundRect(-11, -16, 22, 6, 3); c.fill();
+        c.beginPath(); c.arc(-3, -33, 4, 0, Math.PI * 2); c.fill();
+      }},
+      { id: 'pirate', name: 'قبعة قرصان 🏴‍☠️', price: 100, draw(c) {
+        c.fillStyle = '#1c1917';
+        c.beginPath(); c.ellipse(0, -13, 17, 5.5, 0, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.moveTo(-10, -13); c.quadraticCurveTo(0, -28, 10, -13); c.closePath(); c.fill();
+        c.fillStyle = '#f8fafc';
+        c.beginPath(); c.arc(0, -16, 2.6, 0, Math.PI * 2); c.fill();
+      }},
+      { id: 'wizard', name: 'قبعة ساحر 🧙', price: 120, draw(c) {
+        c.fillStyle = '#6d28d9';
+        c.beginPath(); c.moveTo(-12, -14); c.lineTo(12, -14); c.lineTo(-2, -36); c.closePath(); c.fill();
+        c.beginPath(); c.ellipse(0, -14, 17, 4.5, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#fde047';
+        c.beginPath(); c.arc(-4, -20, 1.6, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(3, -26, 1.6, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(-1, -31, 1.4, 0, Math.PI * 2); c.fill();
+      }},
+      { id: 'viking', name: 'خوذة فايكنج ⚔️', price: 150, draw(c) {
+        c.fillStyle = '#9ca3af';
+        c.beginPath(); c.arc(0, -13, 13, Math.PI, 0); c.closePath(); c.fill();
+        c.fillStyle = '#f8fafc';
+        c.beginPath(); c.moveTo(-11, -16); c.quadraticCurveTo(-22, -20, -19, -31); c.quadraticCurveTo(-14, -24, -10, -20); c.closePath(); c.fill();
+        c.beginPath(); c.moveTo(11, -16); c.quadraticCurveTo(22, -20, 19, -31); c.quadraticCurveTo(14, -24, 10, -20); c.closePath(); c.fill();
+        c.fillStyle = '#6b7280';
+        c.fillRect(-2, -26, 4, 13);
+      }},
+      { id: 'crown', name: 'التاج الملكي 👑', price: 'premium', draw(c) {
+        c.fillStyle = '#fbbf24';
+        c.beginPath();
+        c.moveTo(-10, -13); c.lineTo(-10, -22); c.lineTo(-5, -16); c.lineTo(0, -24); c.lineTo(5, -16); c.lineTo(10, -22); c.lineTo(10, -13);
+        c.closePath(); c.fill();
+        c.fillStyle = '#dc2626';
+        c.beginPath(); c.arc(0, -17.5, 2, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#3b82f6';
+        c.beginPath(); c.arc(-6, -16.5, 1.5, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(6, -16.5, 1.5, 0, Math.PI * 2); c.fill();
+      }},
+      { id: 'halo', name: 'هالة الملاك 😇', price: 'premium', draw(c) {
+        c.strokeStyle = '#fde047';
+        c.lineWidth = 3.5;
+        c.save();
+        c.shadowColor = '#fde047';
+        c.shadowBlur = 10;
+        c.beginPath(); c.ellipse(0, -26, 11, 4, 0, 0, Math.PI * 2); c.stroke();
+        c.restore();
+      }},
+    ];
+
+    let coins = Number(localStorage.getItem('hoot_hop_coins') || 0);
+    let ownedSkins = JSON.parse(localStorage.getItem('hoot_hop_skins') || '["violet"]');
+    let currentSkinId = localStorage.getItem('hoot_hop_skin') || 'violet';
+    if (!ownedSkins.includes(currentSkinId)) currentSkinId = 'violet';
+    let ownedHats = JSON.parse(localStorage.getItem('hoot_hop_hats') || '["none"]');
+    let currentHatId = localStorage.getItem('hoot_hop_hat') || 'none';
+    if (!ownedHats.includes(currentHatId)) currentHatId = 'none';
+
+    function getSkin() { return SKINS.find(s => s.id === currentSkinId) || SKINS[0]; }
+    function getHat() { return HATS.find(h => h.id === currentHatId) || HATS[0]; }
+
+    function saveWallet() {
+      localStorage.setItem('hoot_hop_coins', String(coins));
+      localStorage.setItem('hoot_hop_skins', JSON.stringify(ownedSkins));
+      localStorage.setItem('hoot_hop_skin', currentSkinId);
+      localStorage.setItem('hoot_hop_hats', JSON.stringify(ownedHats));
+      localStorage.setItem('hoot_hop_hat', currentHatId);
+    }
+
+    function updateCoinsUI() {
+      coinDisplay.textContent = coins;
+      $('menuCoins').textContent = coins;
+      $('shopCoins').textContent = coins;
+    }
+
+    // ================= النتائج =================
+    let best = Number(localStorage.getItem('hoot_hop_best') || 0);
+    let games = Number(localStorage.getItem('hoot_hop_games') || 0);
+    let board = JSON.parse(localStorage.getItem('hoot_hop_board') || '[]');
+    bestDisplay.textContent = best;
+    $('gamesCount').textContent = games > 0 ? `لعبت ${games} مرة` : '';
+
+    function saveToBoard(score, earnedCoins) {
+      if (score <= 0) return;
+      board.push({ score, coins: earnedCoins, date: Date.now() });
+      board.sort((a, b) => b.score - a.score);
+      board = board.slice(0, 10);
+      localStorage.setItem('hoot_hop_board', JSON.stringify(board));
+    }
+
+    function renderBoard() {
+      const list = $('boardList');
+      if (board.length === 0) {
+        list.innerHTML = '<div class="text-slate-400 font-bold text-sm py-8">ماكو نتائج بعد — العب وكون الأول! 🦉</div>';
+        return;
+      }
+      const medals = ['🥇', '🥈', '🥉'];
+      list.innerHTML = board.map((r, i) => {
+        const d = new Date(r.date);
+        const dateStr = `${d.getDate()}/${d.getMonth() + 1}`;
+        return `<div class="flex items-center justify-between bg-slate-800/80 border ${i === 0 ? 'border-amber-500/50' : 'border-slate-700'} rounded-2xl px-4 py-2.5">
+          <span class="font-black text-lg w-8">${medals[i] || (i + 1)}</span>
+          <span class="font-black text-white text-lg">${r.score}</span>
+          <span class="text-[11px] text-slate-400 font-bold">${r.coins || 0} 🪙 · ${dateStr}</span>
+        </div>`;
+      }).join('');
+    }
+
+    // ================= حالة اللعبة =================
+    const game = {
+      mode: 'MENU', // MENU, SHOP, BOARD, COUNTDOWN, PLAYING, PAUSED, OVER
+      score: 0,
+      runCoins: 0,
+      birdX: 120,
+      birdY: 300,
+      vy: 0,
+      gravity: 1220,
+      flapImpulse: -415,
+      pipes: [],
+      spawnTimer: 0,
+      groundScroll: 0,
+      particles: [],
+      clouds: [],
+      stars: [],
+      fireflies: [],
+      wingAngle: 0,
+      wingDir: 1,
+      time: 0,
+      countdown: 0
+    };
+
+    function initBackground() {
+      game.stars = [];
+      for (let i = 0; i < 60; i++) {
+        game.stars.push({ x: Math.random() * width, y: Math.random() * height * 0.6, r: Math.random() * 1.6 + 0.4, tw: Math.random() * Math.PI * 2 });
+      }
+      game.clouds = [];
+      for (let i = 0; i < 5; i++) {
+        game.clouds.push({ x: Math.random() * width, y: 60 + Math.random() * height * 0.35, s: 0.6 + Math.random() * 0.9, spd: 8 + Math.random() * 14 });
+      }
+      game.fireflies = [];
+      for (let i = 0; i < 8; i++) {
+        game.fireflies.push({
+          x: Math.random() * width,
+          y: height * 0.4 + Math.random() * height * 0.45,
+          ph: Math.random() * Math.PI * 2,
+          spd: 12 + Math.random() * 18
+        });
+      }
+    }
+    initBackground();
+    updateCoinsUI();
+
+    function addParticles(x, y, color, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 70 + Math.random() * 210;
+        game.particles.push({
+          x, y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          r: 2.5 + Math.random() * 4,
+          color,
+          life: 1
+        });
+      }
+    }
+
+    function updateScoreUI() {
+      scoreDisplay.textContent = game.score;
+      if (game.score > best) {
+        best = game.score;
+        localStorage.setItem('hoot_hop_best', String(best));
+      }
+      bestDisplay.textContent = best;
+    }
+
+    function createPipePair() {
+      const gap = Math.min(Math.max(height * 0.23, 136), 185);
+      const minTop = Math.max(95, height * 0.15);
+      const maxBottom = height - Math.max(115, height * 0.18);
+      const centerY = minTop + gap * 0.5 + Math.random() * Math.max(40, maxBottom - minTop - gap);
+      game.pipes.push({
+        x: width + 45,
+        w: 64,
+        topH: centerY - gap * 0.5,
+        botY: centerY + gap * 0.5,
+        centerY,
+        passed: false,
+        seed: Math.random() * 10,
+        coin: Math.random() < 0.45 // عملة ببعض الفتحات
+      });
+    }
+
+    function showScreen(name) {
+      menuScreen.classList.toggle('hidden', name !== 'MENU');
+      shopScreen.classList.toggle('hidden', name !== 'SHOP');
+      boardScreen.classList.toggle('hidden', name !== 'BOARD');
+      pauseScreen.classList.toggle('hidden', name !== 'PAUSED');
+      overScreen.classList.toggle('hidden', name !== 'OVER');
+      pauseBtn.classList.toggle('hidden', name !== null && false);
+    }
+
+    function goMenu() {
+      game.mode = 'MENU';
+      game.pipes = [];
+      game.particles = [];
+      game.score = 0;
+      game.runCoins = 0;
+      game.birdX = Math.min(Math.max(width * 0.24, 75), 185);
+      game.birdY = height * 0.46;
+      game.vy = 0;
+      updateScoreUI();
+      pauseBtn.classList.add('hidden');
+      pauseBtn.classList.remove('flex');
+      showScreen('MENU');
+    }
+
+    function startCountdown() {
+      game.mode = 'COUNTDOWN';
+      game.score = 0;
+      game.runCoins = 0;
+      game.birdX = Math.min(Math.max(width * 0.24, 75), 185);
+      game.birdY = height * 0.46;
+      game.vy = 0;
+      game.pipes = [];
+      game.particles = [];
+      game.spawnTimer = 0.35;
+      game.countdown = 3.0;
+      updateScoreUI();
+      showScreen(null);
+      pauseBtn.classList.remove('hidden');
+      pauseBtn.classList.add('flex');
+      playTone(520, 'sine', 0.1, 0.1);
+    }
+
+    function medalFor(score) {
+      if (score >= 100) return { icon: '💎', text: 'ميدالية ألماسية!', color: '#67e8f9' };
+      if (score >= 50) return { icon: '🥇', text: 'ميدالية ذهبية!', color: '#fbbf24' };
+      if (score >= 25) return { icon: '🥈', text: 'ميدالية فضية!', color: '#e2e8f0' };
+      if (score >= 10) return { icon: '🥉', text: 'ميدالية برونزية!', color: '#fb923c' };
+      return null;
+    }
+
+    function endFlappy(title, reason) {
+      if (game.mode === 'OVER') return;
+      game.mode = 'OVER';
+      const wasRecord = game.score > 0 && game.score >= best;
+      playTone(155, 'sawtooth', 0.28, 0.17, 50);
+      addParticles(game.birdX, game.birdY, getSkin().body, 20);
+      updateScoreUI();
+
+      coins += game.runCoins;
+      saveWallet();
+      updateCoinsUI();
+      games += 1;
+      localStorage.setItem('hoot_hop_games', String(games));
+      saveToBoard(game.score, game.runCoins);
+
+      $('overTitle').textContent = title;
+      $('overReason').textContent = reason;
+      $('finalScore').textContent = game.score;
+      $('finalBest').textContent = best;
+      $('finalCoins').textContent = game.runCoins;
+      $('newRecord').classList.toggle('hidden', !(wasRecord && game.score > 0));
+      const medal = medalFor(game.score);
+      if (medal) {
+        $('medalBox').classList.remove('hidden');
+        $('medalIcon').textContent = medal.icon;
+        $('medalText').textContent = medal.text;
+        $('medalText').style.color = medal.color;
+      } else {
+        $('medalBox').classList.add('hidden');
+      }
+      pauseBtn.classList.add('hidden');
+      pauseBtn.classList.remove('flex');
+      setTimeout(() => {
+        if (game.mode === 'OVER') showScreen('OVER');
+      }, 250);
+    }
+
+    function flapAction() {
+      if (game.mode === 'PLAYING') {
+        game.vy = game.flapImpulse;
+        game.wingAngle = -0.9;
+        playTone(470, 'sine', 0.09, 0.11, 720);
+        addParticles(game.birdX - 10, game.birdY + 6, getSkin().belly, 6);
+      }
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      flapAction();
+    });
+
+    // أزرار القائمة
+    $('menuPlayBtn').addEventListener('click', () => { playHoot(); startCountdown(); });
+    $('retryPlayBtn').addEventListener('click', (e) => { e.stopPropagation(); playHoot(); startCountdown(); });
+    $('overMenuBtn').addEventListener('click', (e) => { e.stopPropagation(); goMenu(); });
+
+    $('menuShopBtn').addEventListener('click', () => { game.mode = 'SHOP'; renderShop(); showScreen('SHOP'); });
+    $('shopBackBtn').addEventListener('click', () => goMenu());
+    $('menuBoardBtn').addEventListener('click', () => { game.mode = 'BOARD'; renderBoard(); showScreen('BOARD'); });
+    $('boardBackBtn').addEventListener('click', () => goMenu());
+
+    // الإيقاف المؤقت
+    pauseBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (game.mode === 'PLAYING') {
+        game.mode = 'PAUSED';
+        showScreen('PAUSED');
+      }
+    });
+    $('resumeBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      game.mode = 'PLAYING';
+      showScreen(null);
+    });
+    $('quitToMenuBtn').addEventListener('click', (e) => { e.stopPropagation(); goMenu(); });
+
+    // إيقاف تلقائي إذا طلع من الصفحة
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && game.mode === 'PLAYING') {
+        game.mode = 'PAUSED';
+        showScreen('PAUSED');
+      }
+    });
+
+    // مشاركة النتيجة
+    $('shareBtn').addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const medal = medalFor(game.score);
+      const text = `🦉 جبت ${game.score} نقطة بلعبة Hoot Hop${medal ? ' وحصلت ' + medal.icon : ''}! تكدر تتخطاني؟ 😏`;
+      if (navigator.share) {
+        try { await navigator.share({ title: 'Hoot Hop', text, url: location.href }); } catch (err) {}
+      } else {
+        try {
+          await navigator.clipboard.writeText(text + ' ' + location.href);
+          e.target.textContent = '✅ انسخت!';
+          setTimeout(() => { e.target.textContent = '📤 تحدى أصدقائك'; }, 2000);
+        } catch (err) {}
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') {
+        e.preventDefault();
+        if (game.mode === 'MENU') { playHoot(); startCountdown(); }
+        else if (game.mode === 'PAUSED') { game.mode = 'PLAYING'; showScreen(null); }
+        else flapAction();
+      }
+      if (e.code === 'Escape' && game.mode === 'PLAYING') {
+        game.mode = 'PAUSED';
+        showScreen('PAUSED');
+      }
+    });
+
+    // ================= المتجر =================
+    let shopTab = 'skins';
+
+    function drawOwlPreview(canvasEl, skin, hat) {
+      const c = canvasEl.getContext('2d');
+      const s = canvasEl.width / 64;
+      c.setTransform(s, 0, 0, s, 0, 0);
+      c.clearRect(0, 0, 64, 64);
+      c.save();
+      c.translate(32, 38);
+      c.fillStyle = skin.wing;
+      c.beginPath(); c.ellipse(-10, 0, 12, 7, -0.5, 0, Math.PI * 2); c.fill();
+      c.fillStyle = skin.ear;
+      c.beginPath(); c.moveTo(-12, -9); c.lineTo(-15, -19); c.lineTo(-6, -13); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(4, -13); c.lineTo(9, -20); c.lineTo(11, -10); c.closePath(); c.fill();
+      c.fillStyle = skin.body;
+      c.beginPath(); c.arc(0, 0, 16, 0, Math.PI * 2); c.fill();
+      c.fillStyle = skin.belly;
+      c.beginPath(); c.ellipse(2, 7, 9.5, 6.5, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#ffffff';
+      c.beginPath(); c.arc(4, -5, 6, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(-4, -5, 4.6, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#0f172a';
+      c.beginPath(); c.arc(6, -5, 2.8, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(-2.5, -5, 2.2, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#ffffff';
+      c.beginPath(); c.arc(7, -6.2, 1, 0, Math.PI * 2); c.fill();
+      c.fillStyle = skin.beak;
+      c.beginPath(); c.moveTo(2, -1); c.lineTo(7, 1.5); c.lineTo(2, 4); c.closePath(); c.fill();
+      if (hat && hat.draw) hat.draw(c);
+      c.restore();
+    }
+
+    function renderShop() {
+      updateCoinsUI();
+      // تنسيق التبويبات
+      const isSkins = shopTab === 'skins';
+      $('tabSkins').className = `py-2.5 rounded-xl font-black text-sm transition active:scale-95 ${isSkins ? 'text-slate-950 bg-gradient-to-l from-violet-400 to-fuchsia-400' : 'text-slate-300 bg-slate-800/80 border border-slate-700'}`;
+      $('tabHats').className = `py-2.5 rounded-xl font-black text-sm transition active:scale-95 ${!isSkins ? 'text-slate-950 bg-gradient-to-l from-violet-400 to-fuchsia-400' : 'text-slate-300 bg-slate-800/80 border border-slate-700'}`;
+
+      const items = isSkins ? SKINS : HATS;
+      const grid = $('skinsGrid');
+      grid.innerHTML = '';
+      for (const item of items) {
+        const owned = (isSkins ? ownedSkins : ownedHats).includes(item.id);
+        const selected = (isSkins ? currentSkinId : currentHatId) === item.id;
+        const premium = item.price === 'premium';
+        const card = document.createElement('div');
+        card.className = `skin-card relative bg-slate-800/80 border-2 ${selected ? 'selected border-violet-500' : 'border-slate-700'} rounded-2xl p-3 flex flex-col items-center gap-1.5`;
+
+        const cv = document.createElement('canvas');
+        cv.width = 128; cv.height = 128;
+        cv.className = 'w-16 h-16';
+        card.appendChild(cv);
+        drawOwlPreview(cv, isSkins ? item : getSkin(), isSkins ? null : (item.draw ? item : null));
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'text-xs font-black text-white';
+        nameEl.textContent = item.name;
+        card.appendChild(nameEl);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        if (selected) {
+          btn.className = 'text-[11px] font-black text-violet-300 bg-violet-500/15 border border-violet-500/50 rounded-xl px-3 py-1.5';
+          btn.textContent = isSkins ? '✓ مختارة' : '✓ لابسها';
+        } else if (owned) {
+          btn.className = 'text-[11px] font-black text-slate-950 bg-gradient-to-l from-violet-400 to-fuchsia-400 rounded-xl px-3 py-1.5 active:scale-95';
+          btn.textContent = isSkins ? 'اختارها' : 'البسها';
+          btn.addEventListener('click', () => {
+            if (isSkins) currentSkinId = item.id; else currentHatId = item.id;
+            saveWallet();
+            playTone(700, 'sine', 0.12, 0.1, 1000);
+            renderShop();
+          });
+        } else if (premium) {
+          btn.className = 'text-[11px] font-black text-white bg-gradient-to-l from-indigo-500 to-purple-600 rounded-xl px-3 py-1.5 active:scale-95';
+          btn.textContent = '💎 شراء فقط';
+          btn.addEventListener('click', () => {
+            btn.textContent = '⏳ قريباً مع الدفع';
+            setTimeout(() => { btn.textContent = '💎 شراء فقط'; }, 1600);
+          });
+        } else {
+          const canAfford = coins >= item.price;
+          btn.className = `text-[11px] font-black rounded-xl px-3 py-1.5 active:scale-95 ${canAfford ? 'text-slate-950 bg-gradient-to-l from-amber-400 to-yellow-400' : 'text-slate-400 bg-slate-700/60 cursor-not-allowed'}`;
+          btn.textContent = `🪙 ${item.price}`;
+          btn.addEventListener('click', () => {
+            if (coins < item.price) {
+              btn.textContent = '❌ عملات ناقصة';
+              setTimeout(() => { btn.textContent = `🪙 ${item.price}`; }, 1200);
+              return;
+            }
+            coins -= item.price;
+            (isSkins ? ownedSkins : ownedHats).push(item.id);
+            if (isSkins) currentSkinId = item.id; else currentHatId = item.id;
+            saveWallet();
+            playCoin();
+            renderShop();
+          });
+        }
+        card.appendChild(btn);
+        grid.appendChild(card);
+      }
+    }
+
+    $('tabSkins').addEventListener('click', () => { shopTab = 'skins'; renderShop(); });
+    $('tabHats').addEventListener('click', () => { shopTab = 'hats'; renderShop(); });
+
+    // ================= التحديث =================
+    function update(dt) {
+      game.time += dt;
+
+      for (let i = game.particles.length - 1; i >= 0; i--) {
+        const p = game.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= 2.2 * dt;
+        if (p.life <= 0) game.particles.splice(i, 1);
+      }
+
+      for (const c of game.clouds) {
+        c.x -= c.spd * dt;
+        if (c.x < -120) { c.x = width + 120; c.y = 60 + Math.random() * height * 0.35; }
+      }
+
+      for (const f of game.fireflies) {
+        f.x -= f.spd * dt;
+        f.y += Math.sin(game.time * 2 + f.ph) * 0.4;
+        if (f.x < -10) { f.x = width + 10; f.y = height * 0.4 + Math.random() * height * 0.45; }
+      }
+
+      game.wingAngle += game.wingDir * 6 * dt;
+      if (game.wingAngle > 0.5) { game.wingAngle = 0.5; game.wingDir = -1; }
+      if (game.wingAngle < -0.9) { game.wingAngle = -0.9; game.wingDir = 1; }
+
+      // طفو البومة بالقائمة
+      if (game.mode === 'MENU' || game.mode === 'SHOP' || game.mode === 'BOARD') {
+        game.birdY = height * 0.46 + Math.sin(game.time * 2) * 12;
+        return;
+      }
+
+      if (game.mode === 'COUNTDOWN') {
+        const before = Math.ceil(game.countdown);
+        game.countdown -= dt;
+        const after = Math.ceil(game.countdown);
+        if (after < before && after > 0) playTone(520, 'sine', 0.1, 0.1);
+        if (game.countdown <= 0) {
+          game.mode = 'PLAYING';
+          game.vy = game.flapImpulse * 0.7;
+          playTone(780, 'sine', 0.18, 0.12, 1040);
+        }
+        return;
+      }
+
+      if (game.mode !== 'PLAYING') return;
+
+      const speed = 255 + Math.min(game.score * 3, 130);
+      game.groundScroll = (game.groundScroll + speed * dt) % 48;
+
+      game.vy += game.gravity * dt;
+      game.birdY += game.vy * dt;
+
+      // آثار الأشكال الخاصة
+      const trail = getSkin().trail;
+      if (trail && Math.random() < 0.35) {
+        const colors = { gold: '#fde047', shadow: '#64748b', fire: '#fb923c', galaxy: '#c084fc' };
+        game.particles.push({
+          x: game.birdX - 14, y: game.birdY + (Math.random() - 0.5) * 10,
+          vx: -40 - Math.random() * 30, vy: (Math.random() - 0.5) * 30,
+          r: 1.5 + Math.random() * 2.5, color: colors[trail], life: 0.7
+        });
+      }
+
+      const ceilingY = 68;
+      const groundY = height - 86;
+
+      if (game.birdY - 15 < ceilingY) {
+        game.birdY = ceilingY + 15;
+        game.vy = 0;
+      }
+
+      if (game.birdY + 15 >= groundY) {
+        game.birdY = groundY - 15;
+        endFlappy('سقطت على الأرض!', 'انقر بانتظام لإبقاء البومة محلقة');
+        return;
+      }
+
+      game.spawnTimer -= dt;
+      if (game.spawnTimer <= 0) {
+        createPipePair();
+        game.spawnTimer = 1.42;
+      }
+
+      for (let i = game.pipes.length - 1; i >= 0; i--) {
+        const p = game.pipes[i];
+        p.x -= speed * dt;
+
+        if (!p.passed && p.x + p.w < game.birdX) {
+          p.passed = true;
+          game.score += 1;
+          playTone(640, 'triangle', 0.1, 0.12, 920);
+          updateScoreUI();
+        }
+
+        // جمع العملة
+        if (p.coin) {
+          const cx = p.x + p.w / 2;
+          const dx = game.birdX - cx;
+          const dy = game.birdY - p.centerY;
+          if (dx * dx + dy * dy < 28 * 28) {
+            p.coin = false;
+            game.runCoins += 1;
+            playCoin();
+            addParticles(cx, p.centerY, '#fde047', 10);
+          }
+        }
+
+        const hitX = game.birdX + 13 > p.x && game.birdX - 13 < p.x + p.w;
+        const hitTop = game.birdY - 13 < p.topH;
+        const hitBot = game.birdY + 13 > p.botY;
+        if (hitX && (hitTop || hitBot)) {
+          endFlappy('صدمتك شجرة!', 'اعبر من الفتحة بين الجذعين بدقة');
+          return;
+        }
+
+        if (p.x + p.w < -80) game.pipes.splice(i, 1);
+      }
+    }
+
+    // ================= الرسم =================
+    function drawCloud(c) {
+      ctx.save();
+      ctx.globalAlpha = 0.14;
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, 26 * c.s, 0, Math.PI * 2);
+      ctx.arc(c.x + 24 * c.s, c.y + 6 * c.s, 20 * c.s, 0, Math.PI * 2);
+      ctx.arc(c.x - 24 * c.s, c.y + 8 * c.s, 18 * c.s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawTrunk(x, y, w, h, leavesAt, seed) {
+      if (h <= 0) return;
+      const grad = ctx.createLinearGradient(x, 0, x + w, 0);
+      grad.addColorStop(0, '#3f2d20');
+      grad.addColorStop(0.5, '#6b4a32');
+      grad.addColorStop(1, '#33241a');
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = '#241a12';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x, y, w, h);
+
+      ctx.strokeStyle = 'rgba(20, 12, 8, 0.45)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        const lx = x + w * (0.22 + i * 0.28);
+        ctx.beginPath();
+        ctx.moveTo(lx, y + 6);
+        ctx.bezierCurveTo(
+          lx + Math.sin(seed + i) * 5, y + h * 0.35,
+          lx - Math.cos(seed + i) * 5, y + h * 0.65,
+          lx + Math.sin(seed * 2 + i) * 4, y + h - 6
+        );
+        ctx.stroke();
+      }
+
+      const leafY = leavesAt === 'bottom' ? y + h : y;
+      ctx.fillStyle = '#166534';
+      ctx.beginPath();
+      ctx.arc(x + w * 0.5, leafY, w * 0.62, 0, Math.PI * 2);
+      ctx.arc(x - w * 0.08, leafY, w * 0.45, 0, Math.PI * 2);
+      ctx.arc(x + w * 1.08, leafY, w * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.arc(x + w * 0.38, leafY - 6, w * 0.34, 0, Math.PI * 2);
+      ctx.arc(x + w * 0.72, leafY - 4, w * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawCoin(cx, cy) {
+      const spin = Math.abs(Math.sin(game.time * 4));
+      const rw = 10 * (0.3 + 0.7 * spin);
+      ctx.save();
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rw, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rw * 0.65, 7.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawBird() {
+      const skin = getSkin();
+      ctx.save();
+      ctx.translate(game.birdX, game.birdY);
+      ctx.rotate(Math.max(-0.5, Math.min(0.7, game.vy * 0.0012)));
+
+      ctx.save();
+      ctx.rotate(game.wingAngle);
+      ctx.fillStyle = skin.wing;
+      ctx.beginPath();
+      ctx.ellipse(-9, 0, 11, 6.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = skin.ear;
+      ctx.beginPath();
+      ctx.moveTo(-12, -9);
+      ctx.lineTo(-15, -19);
+      ctx.lineTo(-6, -13);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(4, -13);
+      ctx.lineTo(9, -20);
+      ctx.lineTo(11, -10);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = skin.body;
+      ctx.beginPath();
+      ctx.arc(0, 0, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = skin.belly;
+      ctx.beginPath();
+      ctx.ellipse(2, 7, 9.5, 6.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(4, -5, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(-4, -5, 4.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(6, -5, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(-2.5, -5, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(7, -6.2, 1, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = skin.beak;
+      ctx.beginPath();
+      ctx.moveTo(2, -1);
+      ctx.lineTo(7, 1.5);
+      ctx.lineTo(2, 4);
+      ctx.closePath();
+      ctx.fill();
+
+      // القبعة / الإكسسوار
+      const hat = getHat();
+      if (hat.draw) hat.draw(ctx);
+
+      ctx.restore();
+    }
+
+    function draw() {
+      const sky = ctx.createLinearGradient(0, 0, 0, height);
+      sky.addColorStop(0, '#0b1628');
+      sky.addColorStop(1, '#1e1b4b');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.save();
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = '#fef9c3';
+      ctx.beginPath();
+      ctx.arc(width - 80, 90, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.25;
+      ctx.beginPath();
+      ctx.arc(width - 80, 90, 38, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      for (const s of game.stars) {
+        const tw = 0.4 + 0.6 * Math.abs(Math.sin(game.time * 1.5 + s.tw));
+        ctx.globalAlpha = tw;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(s.x, s.y, s.r, s.r);
+      }
+      ctx.globalAlpha = 1;
+
+      for (const c of game.clouds) drawCloud(c);
+
+      for (const f of game.fireflies) {
+        const glow = 0.35 + 0.4 * Math.abs(Math.sin(game.time * 2.5 + f.ph));
+        ctx.save();
+        ctx.globalAlpha = glow * 0.35;
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = glow;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (const p of game.pipes) {
+        drawTrunk(p.x, 0, p.w, p.topH, 'bottom', p.seed);
+        drawTrunk(p.x, p.botY, p.w, height - p.botY, 'top', p.seed + 3);
+        if (p.coin) drawCoin(p.x + p.w / 2, p.centerY + Math.sin(game.time * 3) * 4);
+      }
+
+      const groundY = height - 86;
+      ctx.fillStyle = '#365314';
+      ctx.fillRect(0, groundY, width, 16);
+      ctx.fillStyle = '#1a2e05';
+      ctx.fillRect(0, groundY + 16, width, height - groundY - 16);
+
+      ctx.strokeStyle = 'rgba(163, 230, 53, 0.35)';
+      ctx.lineWidth = 2;
+      for (let gx = -game.groundScroll; gx < width; gx += 48) {
+        ctx.beginPath();
+        ctx.moveTo(gx, groundY + 4);
+        ctx.lineTo(gx + 22, groundY + 14);
+        ctx.stroke();
+      }
+
+      // البومة تختفي خلف شاشة الخسارة
+      if (game.mode !== 'OVER') drawBird();
+
+      for (const p of game.particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // العد التنازلي
+      if (game.mode === 'COUNTDOWN') {
+        const n = Math.ceil(game.countdown);
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '900 90px Cairo, sans-serif';
+        ctx.fillStyle = '#a78bfa';
+        ctx.shadowColor = 'rgba(167,139,250,0.7)';
+        ctx.shadowBlur = 30;
+        const scale = 1 + (game.countdown - Math.floor(game.countdown)) * 0.25;
+        ctx.translate(width / 2, height / 2);
+        ctx.scale(scale, scale);
+        ctx.fillText(String(n), 0, 0);
+        ctx.restore();
+      }
+    }
+
+    let last = performance.now();
+    function loop(now) {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      if (game.mode !== 'PAUSED') update(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    window.onload = function () {
+      game.birdX = Math.min(Math.max(width * 0.24, 75), 185);
+      game.birdY = height * 0.46;
+      goMenu();
+      requestAnimationFrame(loop);
+    };
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
