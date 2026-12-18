@@ -162,11 +162,15 @@
 
   <!-- لوحة النتائج -->
   <div id="boardScreen" class="hidden fixed inset-0 z-20 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-    <div class="w-full max-w-sm bg-slate-900/95 border border-amber-500/40 rounded-3xl p-5 text-center shadow-2xl pop">
+    <div class="w-full max-w-sm bg-slate-900/95 border border-amber-500/40 rounded-3xl p-5 text-center shadow-2xl pop max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <button id="boardBackBtn" type="button" class="text-slate-400 hover:text-white font-black text-sm px-3 py-1.5 rounded-xl bg-slate-800/80 active:scale-95">→ رجوع</button>
         <h2 class="text-xl font-black text-white">🏆 أفضل النتائج</h2>
         <div class="w-14"></div>
+      </div>
+      <div id="boardTabs" class="hidden grid grid-cols-2 gap-2 mb-4">
+        <button id="tabMine" type="button">🏆 نتائجي</button>
+        <button id="tabWorld" type="button">🌍 العالم</button>
       </div>
       <div id="boardList" class="flex flex-col gap-2"></div>
     </div>
@@ -212,6 +216,7 @@
         </div>
       </div>
       <div id="newRecord" class="hidden mb-4 text-xs font-black text-violet-300 bg-violet-500/10 border border-violet-500/40 rounded-xl py-2">🎉 رقم قياسي جديد!</div>
+      <div id="overRank" class="hidden mb-4 text-sm font-black text-violet-300"></div>
       <button id="retryPlayBtn" type="button"
         class="w-full py-3 rounded-2xl font-black text-base text-slate-950 bg-gradient-to-l from-amber-400 to-orange-400 hover:brightness-110 transition active:scale-95 mb-2.5">
         محاولة جديدة
@@ -461,8 +466,83 @@
       localStorage.setItem('hoot_hop_board', JSON.stringify(board));
     }
 
+    // ================= ترتيب العالم (Google Play Games — تطبيق أندرويد فقط) =================
+    const worldOn = !!(window.HootHopApp && window.HootHopApp.worldReady && window.HootHopApp.worldReady());
+    let boardTab = 'mine';
+    let world = { state: 'loading' };
+
+    // يرسل أفضل نتيجة ويجيب الترتيب. interactive = اللاعب ضغط زر الدخول
+    function syncWorld(interactive) {
+      if (!worldOn) return;
+      if (world.state !== 'ok') world = { state: 'loading' };
+      window.HootHopApp.syncWorld(best, interactive);
+    }
+
+    // ينادي عليها التطبيق: {state: ok|signin|error, rank, total, rows: [{rank, name, score, me}]}
+    window.hootHopWorld = function (data) {
+      if (data.state === 'error' && world.state === 'ok') return; // نبقي آخر ترتيب معروف
+      world = data;
+      if (game.mode === 'BOARD' && boardTab === 'world') renderBoard();
+      if (game.mode === 'OVER' && data.state === 'ok' && data.rank > 0) {
+        $('overRank').textContent = '🌍 ترتيبك بالعالم: ' + data.rank;
+        $('overRank').classList.remove('hidden');
+      }
+    };
+
+    function worldMessage(text, btnText, onClick) {
+      const list = $('boardList');
+      const msg = document.createElement('div');
+      msg.className = 'text-slate-400 font-bold text-sm py-8';
+      msg.textContent = text;
+      list.appendChild(msg);
+      if (!btnText) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'w-full py-3 rounded-2xl font-black text-base text-slate-950 bg-gradient-to-l from-violet-400 to-fuchsia-400 hover:brightness-110 transition active:scale-95';
+      btn.textContent = btnText;
+      btn.addEventListener('click', onClick);
+      list.appendChild(btn);
+    }
+
+    function renderWorld() {
+      const list = $('boardList');
+      list.innerHTML = '';
+      if (world.state === 'loading') return worldMessage('جاي نجيب ترتيب العالم...');
+      if (world.state === 'signin') return worldMessage('ادخل بحساب كوكل حتى تنافس لاعبين من كل العالم وتعرف ترتيبك', 'الدخول بحساب كوكل', () => { syncWorld(true); renderBoard(); });
+      if (world.state === 'error') return worldMessage('ما كدرنا نجيب الترتيب. تأكد من الإنترنت وحاول مرة ثانية', 'حاول مرة ثانية', () => { syncWorld(false); renderBoard(); });
+
+      const mine = document.createElement('div');
+      mine.className = 'text-sm font-black text-violet-300 bg-violet-500/10 border border-violet-500/40 rounded-xl py-2';
+      mine.textContent = world.rank > 0
+        ? `ترتيبك بالعالم: ${world.rank}` + (world.total > 0 ? ` من ${world.total}` : '')
+        : (best > 0 ? 'ترتيبك بعده ما ظاهر. تأكد أن ملفك بـ Google Play Games عام' : 'العب أول جولة حتى يطلع ترتيبك');
+      list.appendChild(mine);
+      if (!world.rows.length) worldMessage('ماكو نتائج بعد. كون الأول بالعالم! 🦉');
+
+      const medals = ['🥇', '🥈', '🥉'];
+      for (const r of world.rows) {
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between gap-2 bg-slate-800/80 border ${r.me ? 'border-violet-500' : r.rank === 1 ? 'border-amber-500/50' : 'border-slate-700'} rounded-2xl px-4 py-2.5`;
+        // textContent فقط: الأسماء يكتبها لاعبين غرباء
+        const cell = (cls, text) => { const el = document.createElement('span'); el.className = cls; el.textContent = text; row.appendChild(el); return el; };
+        cell('font-black text-lg w-8', medals[r.rank - 1] || r.rank);
+        const name = cell('font-black text-sm ' + (r.me ? 'text-violet-300' : 'text-white'), r.me ? r.name + ' (أنت)' : r.name);
+        name.dir = 'auto';
+        name.style.cssText = 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+        cell('font-black text-amber-300 text-lg', r.score);
+        list.appendChild(row);
+      }
+    }
+
     function renderBoard() {
       const list = $('boardList');
+      if (worldOn) {
+        $('boardTabs').classList.remove('hidden');
+        for (const [id, on] of [['tabMine', boardTab === 'mine'], ['tabWorld', boardTab === 'world']]) {
+          $(id).className = `py-2.5 rounded-xl font-black text-sm transition active:scale-95 ${on ? 'text-slate-950 bg-gradient-to-l from-violet-400 to-fuchsia-400' : 'text-slate-300 bg-slate-800/80 border border-slate-700'}`;
+        }
+        if (boardTab === 'world') return renderWorld();
+      }
       if (board.length === 0) {
         list.innerHTML = '<div class="text-slate-400 font-bold text-sm py-8">ماكو نتائج بعد — العب وكون الأول! 🦉</div>';
         return;
@@ -631,6 +711,8 @@
       games += 1;
       localStorage.setItem('hoot_hop_games', String(games));
       saveToBoard(game.score, game.runCoins);
+      $('overRank').classList.add('hidden');
+      syncWorld(false);
 
       $('overTitle').textContent = title;
       $('overReason').textContent = reason;
@@ -677,6 +759,8 @@
     $('shopBackBtn').addEventListener('click', () => goMenu());
     $('menuBoardBtn').addEventListener('click', () => { game.mode = 'BOARD'; renderBoard(); showScreen('BOARD'); });
     $('boardBackBtn').addEventListener('click', () => goMenu());
+    $('tabMine').addEventListener('click', () => { boardTab = 'mine'; renderBoard(); });
+    $('tabWorld').addEventListener('click', () => { boardTab = 'world'; syncWorld(false); renderBoard(); });
 
     // الإيقاف المؤقت
     pauseBtn.addEventListener('click', (e) => {
@@ -1215,6 +1299,7 @@
       game.birdX = Math.min(Math.max(width * 0.24, 75), 185);
       game.birdY = height * 0.46;
       goMenu();
+      syncWorld(false);
       requestAnimationFrame(loop);
     };
 
