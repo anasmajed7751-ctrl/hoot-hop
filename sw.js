@@ -1,6 +1,6 @@
 // Service Worker — يخلي Hoot Hop تشتغل أوف لاين بالكامل
 // مهم: ارفع رقم النسخة مع كل تحديث حتى يوصل للاعبين
-const CACHE = 'hoot-hop-v6';
+const CACHE = 'hoot-hop-v8';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

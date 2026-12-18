@@ -76,27 +76,29 @@
   <div class="pointer-events-none fixed inset-x-0 top-0 z-10 p-4 max-w-2xl mx-auto flex items-center justify-between gap-2">
     <div class="flex items-center gap-3 bg-slate-900/85 backdrop-blur-md border border-violet-500/30 px-4 py-2 rounded-2xl shadow-xl">
       <div class="text-center">
-        <div class="text-[11px] text-slate-400 font-bold">النقاط</div>
+        <div class="text-[11px] text-slate-400 font-bold" data-i18n="score">النقاط</div>
         <div id="scoreDisplay" class="text-2xl sm:text-3xl font-black text-white leading-none">0</div>
       </div>
       <div class="h-7 w-[1px] bg-slate-700"></div>
       <div class="text-center">
-        <div class="text-[11px] text-amber-400 font-bold">الأفضل</div>
+        <div class="text-[11px] text-amber-400 font-bold" data-i18n="best">الأفضل</div>
         <div id="bestDisplay" class="text-lg sm:text-xl font-extrabold text-amber-300 leading-none">0</div>
       </div>
       <div class="h-7 w-[1px] bg-slate-700"></div>
       <div class="text-center">
-        <div class="text-[11px] text-yellow-500 font-bold">🪙 العملات</div>
+        <div class="text-[11px] text-yellow-500 font-bold" data-i18n="coins">🪙 العملات</div>
         <div id="coinDisplay" class="text-lg sm:text-xl font-extrabold coin-chip leading-none">0</div>
       </div>
     </div>
 
     <div class="flex items-center gap-2">
-      <button id="pauseBtn" type="button" aria-label="إيقاف مؤقت"
+      <button id="pauseBtn" type="button" aria-label="إيقاف مؤقت" data-i18n-aria="pause"
         class="pointer-events-auto hidden items-center justify-center w-10 h-10 rounded-2xl bg-slate-900/85 border border-slate-700/80 text-slate-300 hover:text-white active:scale-95">
         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
       </button>
-      <button id="soundToggle" type="button" aria-label="الصوت"
+      <button id="langBtn" type="button" aria-label="Language"
+        class="pointer-events-auto flex items-center justify-center w-10 h-10 rounded-2xl bg-slate-900/85 border border-slate-700/80 text-slate-300 hover:text-white active:scale-95 font-black text-sm">EN</button>
+      <button id="soundToggle" type="button" aria-label="الصوت" data-i18n-aria="sound"
         class="pointer-events-auto flex items-center justify-center w-10 h-10 rounded-2xl bg-slate-900/85 border border-slate-700/80 text-slate-300 hover:text-white active:scale-95">
         <svg id="iconOn" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
@@ -113,20 +115,20 @@
     <div class="w-full max-w-sm text-center pop">
       <div class="text-6xl mb-1 owl-float">🦉</div>
       <h1 class="text-5xl font-black mb-1" dir="ltr" id="logoText"></h1>
-      <div class="text-sm text-violet-300 font-bold mb-6">قفزة البومة في الغابة الليلية 🌙</div>
+      <div class="text-sm text-violet-300 font-bold mb-6" data-i18n="tagline">قفزة البومة في الغابة الليلية 🌙</div>
 
       <div class="flex flex-col gap-3 px-4">
         <button id="menuPlayBtn" type="button"
-          class="w-full py-4 rounded-2xl font-black text-xl text-slate-950 bg-gradient-to-l from-violet-400 to-fuchsia-400 hover:brightness-110 shadow-[0_0_30px_rgba(167,139,250,0.45)] transition active:scale-95">
+          class="w-full py-4 rounded-2xl font-black text-xl text-slate-950 bg-gradient-to-l from-violet-400 to-fuchsia-400 hover:brightness-110 shadow-[0_0_30px_rgba(167,139,250,0.45)] transition active:scale-95" data-i18n="play">
           🎮 العب
         </button>
         <div class="grid grid-cols-2 gap-3">
           <button id="menuShopBtn" type="button"
-            class="py-3 rounded-2xl font-black text-base text-white bg-slate-800/90 border border-violet-500/40 hover:border-violet-400 transition active:scale-95">
+            class="py-3 rounded-2xl font-black text-base text-white bg-slate-800/90 border border-violet-500/40 hover:border-violet-400 transition active:scale-95" data-i18n="skins">
             🦉 الأشكال
           </button>
           <button id="menuBoardBtn" type="button"
-            class="py-3 rounded-2xl font-black text-base text-white bg-slate-800/90 border border-amber-500/40 hover:border-amber-400 transition active:scale-95">
+            class="py-3 rounded-2xl font-black text-base text-white bg-slate-800/90 border border-amber-500/40 hover:border-amber-400 transition active:scale-95" data-i18n="scores">
             🏆 النتائج
           </button>
         </div>
@@ -135,9 +137,13 @@
       <div class="mt-5 inline-flex items-center gap-2 bg-slate-900/80 border border-yellow-500/30 rounded-full px-4 py-1.5">
         <span class="text-lg">🪙</span>
         <span id="menuCoins" class="font-black coin-chip text-lg">0</span>
-        <span class="text-[11px] text-slate-400 font-bold">رصيدك</span>
+        <span class="text-[11px] text-slate-400 font-bold" data-i18n="balance">رصيدك</span>
       </div>
       <div id="gamesCount" class="text-[11px] text-slate-500 font-bold mt-3"></div>
+      <div id="menuTop" class="hidden mt-3 bg-slate-900/80 border border-amber-500/30 rounded-2xl px-4 py-2.5" style="margin-left:1rem;margin-right:1rem">
+        <div id="menuTopTitle" class="text-[11px] text-amber-400 font-bold" style="margin-bottom:.375rem"></div>
+        <div id="menuTopList" class="flex flex-col gap-1.5"></div>
+      </div>
     </div>
   </div>
 
@@ -145,16 +151,16 @@
   <div id="shopScreen" class="hidden fixed inset-0 z-20 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
     <div class="w-full max-w-md bg-slate-900/95 border border-violet-500/40 rounded-3xl p-5 text-center shadow-2xl pop max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-1">
-        <button id="shopBackBtn" type="button" class="text-slate-400 hover:text-white font-black text-sm px-3 py-1.5 rounded-xl bg-slate-800/80 active:scale-95">→ رجوع</button>
-        <h2 class="text-xl font-black text-white">🛍️ متجر البومة</h2>
+        <button id="shopBackBtn" type="button" class="text-slate-400 hover:text-white font-black text-sm px-3 py-1.5 rounded-xl bg-slate-800/80 active:scale-95" data-i18n="back">→ رجوع</button>
+        <h2 class="text-xl font-black text-white" data-i18n="shopTitle">🛍️ متجر البومة</h2>
         <div class="flex items-center gap-1 bg-slate-800/80 rounded-xl px-2.5 py-1.5">
           <span>🪙</span><span id="shopCoins" class="font-black coin-chip text-sm">0</span>
         </div>
       </div>
-      <p class="text-[11px] text-slate-400 font-bold mb-3">اجمع العملات أثناء اللعب وافتح أشكال جديدة — الأشكال النادرة 💎 قريباً</p>
+      <p class="text-[11px] text-slate-400 font-bold mb-3" data-i18n="shopHint">اجمع العملات أثناء اللعب وافتح أشكال جديدة — الأشكال النادرة 💎 قريباً</p>
       <div class="grid grid-cols-2 gap-2 mb-4">
-        <button id="tabSkins" type="button">🦉 الأشكال</button>
-        <button id="tabHats" type="button">🎩 القبعات</button>
+        <button id="tabSkins" type="button" data-i18n="skins">🦉 الأشكال</button>
+        <button id="tabHats" type="button" data-i18n="tabHats">🎩 القبعات</button>
       </div>
       <div id="skinsGrid" class="grid grid-cols-2 gap-3"></div>
     </div>
@@ -164,13 +170,13 @@
   <div id="boardScreen" class="hidden fixed inset-0 z-20 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
     <div class="w-full max-w-sm bg-slate-900/95 border border-amber-500/40 rounded-3xl p-5 text-center shadow-2xl pop max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
-        <button id="boardBackBtn" type="button" class="text-slate-400 hover:text-white font-black text-sm px-3 py-1.5 rounded-xl bg-slate-800/80 active:scale-95">→ رجوع</button>
-        <h2 class="text-xl font-black text-white">🏆 أفضل النتائج</h2>
+        <button id="boardBackBtn" type="button" class="text-slate-400 hover:text-white font-black text-sm px-3 py-1.5 rounded-xl bg-slate-800/80 active:scale-95" data-i18n="back">→ رجوع</button>
+        <h2 class="text-xl font-black text-white" data-i18n="boardTitle">🏆 أفضل النتائج</h2>
         <div class="w-14"></div>
       </div>
       <div id="boardTabs" class="hidden grid grid-cols-2 gap-2 mb-4">
-        <button id="tabMine" type="button">🏆 نتائجي</button>
-        <button id="tabWorld" type="button">🌍 العالم</button>
+        <button id="tabMine" type="button" data-i18n="tabMine">🏆 نتائجي</button>
+        <button id="tabWorld" type="button" data-i18n="tabWorld">🌍 العالم</button>
       </div>
       <div id="boardList" class="flex flex-col gap-2"></div>
     </div>
@@ -180,13 +186,13 @@
   <div id="pauseScreen" class="hidden fixed inset-0 z-20 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
     <div class="w-full max-w-xs bg-slate-900/95 border border-violet-500/40 rounded-3xl p-6 text-center shadow-2xl pop">
       <div class="text-4xl mb-2">⏸️</div>
-      <h2 class="text-2xl font-black text-white mb-5">استراحة البومة</h2>
+      <h2 class="text-2xl font-black text-white mb-5" data-i18n="pauseTitle">استراحة البومة</h2>
       <button id="resumeBtn" type="button"
-        class="w-full py-3 rounded-2xl font-black text-base text-slate-950 bg-gradient-to-l from-violet-400 to-fuchsia-400 hover:brightness-110 transition active:scale-95 mb-2.5">
+        class="w-full py-3 rounded-2xl font-black text-base text-slate-950 bg-gradient-to-l from-violet-400 to-fuchsia-400 hover:brightness-110 transition active:scale-95 mb-2.5" data-i18n="resume">
         ▶️ أكمل الطيران
       </button>
       <button id="quitToMenuBtn" type="button"
-        class="w-full py-3 rounded-2xl font-black text-base text-white bg-slate-800/90 border border-slate-700 hover:border-slate-500 transition active:scale-95">
+        class="w-full py-3 rounded-2xl font-black text-base text-white bg-slate-800/90 border border-slate-700 hover:border-slate-500 transition active:scale-95" data-i18n="mainMenu">
         🏠 القائمة الرئيسية
       </button>
     </div>
@@ -203,31 +209,31 @@
       </div>
       <div class="grid grid-cols-3 gap-2 mb-4">
         <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-2.5">
-          <div class="text-[11px] text-slate-400 font-bold">النقاط</div>
+          <div class="text-[11px] text-slate-400 font-bold" data-i18n="score">النقاط</div>
           <div id="finalScore" class="text-xl font-black text-white">0</div>
         </div>
         <div class="bg-slate-800/90 border border-amber-500/30 rounded-2xl p-2.5">
-          <div class="text-[11px] text-amber-400 font-bold">الأفضل</div>
+          <div class="text-[11px] text-amber-400 font-bold" data-i18n="best">الأفضل</div>
           <div id="finalBest" class="text-xl font-black text-amber-300">0</div>
         </div>
         <div class="bg-slate-800/90 border border-yellow-500/30 rounded-2xl p-2.5">
-          <div class="text-[11px] text-yellow-500 font-bold">🪙 جمعت</div>
+          <div class="text-[11px] text-yellow-500 font-bold" data-i18n="collected">🪙 جمعت</div>
           <div id="finalCoins" class="text-xl font-black coin-chip">0</div>
         </div>
       </div>
-      <div id="newRecord" class="hidden mb-4 text-xs font-black text-violet-300 bg-violet-500/10 border border-violet-500/40 rounded-xl py-2">🎉 رقم قياسي جديد!</div>
+      <div id="newRecord" class="hidden mb-4 text-xs font-black text-violet-300 bg-violet-500/10 border border-violet-500/40 rounded-xl py-2" data-i18n="newRecord">🎉 رقم قياسي جديد!</div>
       <div id="overRank" class="hidden mb-4 text-sm font-black text-violet-300"></div>
       <button id="retryPlayBtn" type="button"
-        class="w-full py-3 rounded-2xl font-black text-base text-slate-950 bg-gradient-to-l from-amber-400 to-orange-400 hover:brightness-110 transition active:scale-95 mb-2.5">
+        class="w-full py-3 rounded-2xl font-black text-base text-slate-950 bg-gradient-to-l from-amber-400 to-orange-400 hover:brightness-110 transition active:scale-95 mb-2.5" data-i18n="retry">
         محاولة جديدة
       </button>
       <div class="grid grid-cols-2 gap-2.5">
         <button id="shareBtn" type="button"
-          class="py-3 rounded-2xl font-black text-sm text-white bg-gradient-to-l from-sky-500 to-indigo-500 hover:brightness-110 transition active:scale-95">
+          class="py-3 rounded-2xl font-black text-sm text-white bg-gradient-to-l from-sky-500 to-indigo-500 hover:brightness-110 transition active:scale-95" data-i18n="challenge">
           📤 تحدى أصدقائك
         </button>
         <button id="overMenuBtn" type="button"
-          class="py-3 rounded-2xl font-black text-sm text-white bg-slate-800/90 border border-slate-700 hover:border-slate-500 transition active:scale-95">
+          class="py-3 rounded-2xl font-black text-sm text-white bg-slate-800/90 border border-slate-700 hover:border-slate-500 transition active:scale-95" data-i18n="menu">
           🏠 القائمة
         </button>
       </div>
@@ -238,6 +244,67 @@
     // ================= إعداد اللوحة =================
     const canvas = document.getElementById('flappyCanvas');
     const ctx = canvas.getContext('2d');
+
+    // ================= اللغات =================
+    const I18N = {
+      ar: {
+        score: 'النقاط', best: 'الأفضل', coins: '🪙 العملات', pause: 'إيقاف مؤقت', sound: 'الصوت',
+        tagline: 'قفزة البومة في الغابة الليلية 🌙', play: '🎮 العب', skins: '🦉 الأشكال', scores: '🏆 النتائج',
+        balance: 'رصيدك', back: '→ رجوع', shopTitle: '🛍️ متجر البومة',
+        shopHint: 'اجمع العملات أثناء اللعب وافتح أشكال جديدة — الأشكال النادرة 💎 قريباً',
+        tabHats: '🎩 القبعات', boardTitle: '🏆 أفضل النتائج', tabMine: '🏆 نتائجي', tabWorld: '🌍 العالم',
+        pauseTitle: 'استراحة البومة', resume: '▶️ أكمل الطيران', mainMenu: '🏠 القائمة الرئيسية',
+        collected: '🪙 جمعت', newRecord: '🎉 رقم قياسي جديد!', retry: 'محاولة جديدة', challenge: '📤 تحدى أصدقائك', menu: '🏠 القائمة',
+        gamesCount: n => `لعبت ${n} مرة`, worldRank: r => '🌍 ترتيبك بالعالم: ' + r,
+        top3World: '🌍 أفضل 3 بالعالم', top3SignIn: 'ادخل بحساب كوكل حتى تشوف الأوائل', top3Mine: '🏆 أفضل 3 نتائج إلك', you: ' (أنت)',
+        loadingWorld: 'جاي نجيب ترتيب العالم...', signinMsg: 'ادخل بحساب كوكل حتى تنافس لاعبين من كل العالم وتعرف ترتيبك',
+        signinBtn: 'الدخول بحساب كوكل', signinFail: c => 'ما تم الدخول (رمز: ' + c + ')',
+        worldError: 'ما كدرنا نجيب الترتيب. تأكد من الإنترنت وحاول مرة ثانية', tryAgain: 'حاول مرة ثانية',
+        rankOf: (r, t) => `ترتيبك بالعالم: ${r}` + (t > 0 ? ` من ${t}` : ''),
+        rankHidden: 'ترتيبك بعده ما ظاهر. تأكد أن ملفك بـ Google Play Games عام', rankFirst: 'العب أول جولة حتى يطلع ترتيبك',
+        worldEmpty: 'ماكو نتائج بعد. كون الأول بالعالم! 🦉', mineEmpty: 'ماكو نتائج بعد — العب وكون الأول! 🦉',
+        medal100: 'ميدالية ألماسية!', medal50: 'ميدالية ذهبية!', medal25: 'ميدالية فضية!', medal10: 'ميدالية برونزية!',
+        share: (sc, m) => `🦉 جبت ${sc} نقطة بلعبة Hoot Hop${m ? ' وحصلت ' + m : ''}! تكدر تتخطاني؟ 😏`, copied: '✅ انسخت!',
+        selected: '✓ مختارة', wearing: '✓ لابسها', choose: 'اختارها', wear: 'البسها', soon: '💎 قريباً', notEnough: '❌ عملات ناقصة',
+        groundTitle: 'سقطت على الأرض!', groundReason: 'انقر بانتظام لإبقاء البومة محلقة',
+        treeTitle: 'صدمتك شجرة!', treeReason: 'اعبر من الفتحة بين الجذعين بدقة'
+      },
+      en: {
+        score: 'Score', best: 'Best', coins: '🪙 Coins', pause: 'Pause', sound: 'Sound',
+        tagline: "An owl's hop through the night forest 🌙", play: '🎮 Play', skins: '🦉 Owls', scores: '🏆 Scores',
+        balance: 'Balance', back: '← Back', shopTitle: '🛍️ Owl Shop',
+        shopHint: 'Collect coins while you play to unlock new owls — rare owls 💎 coming soon',
+        tabHats: '🎩 Hats', boardTitle: '🏆 Best scores', tabMine: '🏆 Mine', tabWorld: '🌍 World',
+        pauseTitle: 'Owl break', resume: '▶️ Keep flying', mainMenu: '🏠 Main menu',
+        collected: '🪙 Collected', newRecord: '🎉 New record!', retry: 'Try again', challenge: '📤 Challenge friends', menu: '🏠 Menu',
+        gamesCount: n => `Played ${n} time${n === 1 ? '' : 's'}`, worldRank: r => '🌍 Your world rank: ' + r,
+        top3World: '🌍 World top 3', top3SignIn: 'Sign in with Google to see the leaders', top3Mine: '🏆 Your top 3', you: ' (you)',
+        loadingWorld: 'Loading the world ranking...', signinMsg: 'Sign in with Google to compete with players worldwide and see your rank',
+        signinBtn: 'Sign in with Google', signinFail: c => 'Sign-in failed (code: ' + c + ')',
+        worldError: "Couldn't load the ranking. Check your internet and try again", tryAgain: 'Try again',
+        rankOf: (r, t) => `Your world rank: ${r}` + (t > 0 ? ` of ${t}` : ''),
+        rankHidden: "Your rank isn't showing yet. Make sure your Google Play Games profile is public", rankFirst: 'Play your first round to get a rank',
+        worldEmpty: 'No scores yet. Be the first in the world! 🦉', mineEmpty: 'No scores yet — play and be the first! 🦉',
+        medal100: 'Diamond medal!', medal50: 'Gold medal!', medal25: 'Silver medal!', medal10: 'Bronze medal!',
+        share: (sc, m) => `🦉 I scored ${sc} in Hoot Hop${m ? ' and got ' + m : ''}! Can you beat me? 😏`, copied: '✅ Copied!',
+        selected: '✓ Selected', wearing: '✓ Wearing', choose: 'Choose', wear: 'Wear', soon: '💎 Soon', notEnough: '❌ Not enough coins',
+        groundTitle: 'You hit the ground!', groundReason: 'Tap steadily to keep the owl flying',
+        treeTitle: 'You hit a tree!', treeReason: 'Fly carefully through the gap between the trunks'
+      }
+    };
+    const EN_NAMES = {
+      violet: 'Violet Owl', ash: 'Grey Owl', barn: 'Barn Owl', mint: 'Mint Owl', snow: 'Snowy Owl', rose: 'Pink Owl',
+      forest: 'Forest Owl', ruby: 'Ruby Owl', sky: 'Sky Owl', golden: 'Golden Owl', shadow: 'Shadow Owl', fire: 'Fire Owl 🔥',
+      galaxy: 'Galaxy Owl 🌌', none: 'No hat', party: 'Party hat 🎉', bow: 'Bow 🎀', sunglasses: 'Sunglasses 🕶️',
+      santa: 'Santa hat 🎄', pirate: 'Pirate hat 🏴‍☠️', wizard: 'Wizard hat 🧙', viking: 'Viking helmet ⚔️',
+      crown: 'Royal crown 👑', halo: 'Angel halo 😇'
+    };
+    let lang = localStorage.getItem('hoot_hop_lang') || ((navigator.language || '').toLowerCase().startsWith('ar') ? 'ar' : 'en');
+    function T(key, ...args) {
+      const v = key in I18N[lang] ? I18N[lang][key] : I18N.ar[key];
+      return typeof v === 'function' ? v(...args) : v;
+    }
+    function itemName(item) { return lang === 'en' ? (EN_NAMES[item.id] || item.name) : item.name; }
 
     let width = window.innerWidth;
     let height = window.innerHeight;
@@ -456,7 +523,7 @@
     let games = Number(localStorage.getItem('hoot_hop_games') || 0);
     let board = JSON.parse(localStorage.getItem('hoot_hop_board') || '[]');
     bestDisplay.textContent = best;
-    $('gamesCount').textContent = games > 0 ? `لعبت ${games} مرة` : '';
+    $('gamesCount').textContent = games > 0 ? T('gamesCount', games) : '';
 
     function saveToBoard(score, earnedCoins) {
       if (score <= 0) return;
@@ -483,11 +550,55 @@
       if (data.state === 'error' && world.state === 'ok') return; // نبقي آخر ترتيب معروف
       world = data;
       if (game.mode === 'BOARD' && boardTab === 'world') renderBoard();
+      renderMenuTop();
       if (game.mode === 'OVER' && data.state === 'ok' && data.rank > 0) {
-        $('overRank').textContent = '🌍 ترتيبك بالعالم: ' + data.rank;
+        $('overRank').textContent = T('worldRank', data.rank);
         $('overRank').classList.remove('hidden');
       }
     };
+
+    // أفضل 3 بالشاشة الرئيسية: العالم بالتطبيق، ونتائجك أنت بنسخة الويب
+    function renderMenuTop() {
+      const box = $('menuTop'), list = $('menuTopList');
+      let rows = [], title = '';
+      if (worldOn) {
+        if (world.state === 'ok') {
+          rows = world.rows.slice(0, 3).map(r => ({ name: r.name, score: r.score, me: r.me }));
+          title = T('top3World');
+        } else if (world.state === 'signin') {
+          box.classList.remove('hidden');
+          $('menuTopTitle').textContent = T('top3World');
+          list.innerHTML = '';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full py-2 rounded-xl font-black text-sm text-white bg-slate-800/90 border border-violet-500/40 active:scale-95';
+          btn.textContent = T('top3SignIn');
+          btn.addEventListener('click', () => syncWorld(true));
+          list.appendChild(btn);
+          return;
+        }
+      } else {
+        rows = board.slice(0, 3).map(r => ({ name: new Date(r.date).toLocaleDateString(lang === 'ar' ? 'ar-IQ' : 'en-GB', { day: 'numeric', month: 'numeric' }), score: r.score }));
+        title = T('top3Mine');
+      }
+      if (!rows.length) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      $('menuTopTitle').textContent = title;
+      list.innerHTML = '';
+      const medals = ['🥇', '🥈', '🥉'];
+      rows.forEach((r, i) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2';
+        const cell = (cls, text) => { const el = document.createElement('span'); el.className = cls; el.textContent = text; row.appendChild(el); return el; };
+        cell('text-lg', medals[i]);
+        // textContent فقط: الأسماء يكتبها لاعبين غرباء
+        const name = cell('font-black text-sm ' + (r.me ? 'text-violet-300' : 'text-white'), r.me ? r.name + T('you') : r.name);
+        name.dir = 'auto';
+        name.style.cssText = 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+        cell('font-black text-amber-300', r.score);
+        list.appendChild(row);
+      });
+    }
 
     function worldMessage(text, btnText, onClick) {
       const list = $('boardList');
@@ -507,17 +618,21 @@
     function renderWorld() {
       const list = $('boardList');
       list.innerHTML = '';
-      if (world.state === 'loading') return worldMessage('جاي نجيب ترتيب العالم...');
-      if (world.state === 'signin') return worldMessage('ادخل بحساب كوكل حتى تنافس لاعبين من كل العالم وتعرف ترتيبك', 'الدخول بحساب كوكل', () => { syncWorld(true); renderBoard(); });
-      if (world.state === 'error') return worldMessage('ما كدرنا نجيب الترتيب. تأكد من الإنترنت وحاول مرة ثانية', 'حاول مرة ثانية', () => { syncWorld(false); renderBoard(); });
+      if (world.state === 'loading') return worldMessage(T('loadingWorld'));
+      if (world.state === 'signin') {
+        worldMessage(T('signinMsg'), T('signinBtn'), () => { syncWorld(true); renderBoard(); });
+        if (world.code !== undefined) worldMessage(T('signinFail', world.code));
+        return;
+      }
+      if (world.state === 'error') return worldMessage(T('worldError'), T('tryAgain'), () => { syncWorld(false); renderBoard(); });
 
       const mine = document.createElement('div');
       mine.className = 'text-sm font-black text-violet-300 bg-violet-500/10 border border-violet-500/40 rounded-xl py-2';
       mine.textContent = world.rank > 0
-        ? `ترتيبك بالعالم: ${world.rank}` + (world.total > 0 ? ` من ${world.total}` : '')
-        : (best > 0 ? 'ترتيبك بعده ما ظاهر. تأكد أن ملفك بـ Google Play Games عام' : 'العب أول جولة حتى يطلع ترتيبك');
+        ? T('rankOf', world.rank, world.total)
+        : (best > 0 ? T('rankHidden') : T('rankFirst'));
       list.appendChild(mine);
-      if (!world.rows.length) worldMessage('ماكو نتائج بعد. كون الأول بالعالم! 🦉');
+      if (!world.rows.length) worldMessage(T('worldEmpty'));
 
       const medals = ['🥇', '🥈', '🥉'];
       for (const r of world.rows) {
@@ -526,7 +641,7 @@
         // textContent فقط: الأسماء يكتبها لاعبين غرباء
         const cell = (cls, text) => { const el = document.createElement('span'); el.className = cls; el.textContent = text; row.appendChild(el); return el; };
         cell('font-black text-lg w-8', medals[r.rank - 1] || r.rank);
-        const name = cell('font-black text-sm ' + (r.me ? 'text-violet-300' : 'text-white'), r.me ? r.name + ' (أنت)' : r.name);
+        const name = cell('font-black text-sm ' + (r.me ? 'text-violet-300' : 'text-white'), r.me ? r.name + T('you') : r.name);
         name.dir = 'auto';
         name.style.cssText = 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
         cell('font-black text-amber-300 text-lg', r.score);
@@ -544,7 +659,7 @@
         if (boardTab === 'world') return renderWorld();
       }
       if (board.length === 0) {
-        list.innerHTML = '<div class="text-slate-400 font-bold text-sm py-8">ماكو نتائج بعد — العب وكون الأول! 🦉</div>';
+        list.innerHTML = '<div class="text-slate-400 font-bold text-sm py-8">' + T('mineEmpty') + '</div>';
         return;
       }
       const medals = ['🥇', '🥈', '🥉'];
@@ -667,6 +782,7 @@
       updateScoreUI();
       pauseBtn.classList.add('hidden');
       pauseBtn.classList.remove('flex');
+      renderMenuTop();
       showScreen('MENU');
     }
 
@@ -690,16 +806,17 @@
     }
 
     function medalFor(score) {
-      if (score >= 100) return { icon: '💎', text: 'ميدالية ألماسية!', color: '#67e8f9' };
-      if (score >= 50) return { icon: '🥇', text: 'ميدالية ذهبية!', color: '#fbbf24' };
-      if (score >= 25) return { icon: '🥈', text: 'ميدالية فضية!', color: '#e2e8f0' };
-      if (score >= 10) return { icon: '🥉', text: 'ميدالية برونزية!', color: '#fb923c' };
+      if (score >= 100) return { icon: '💎', text: T('medal100'), color: '#67e8f9' };
+      if (score >= 50) return { icon: '🥇', text: T('medal50'), color: '#fbbf24' };
+      if (score >= 25) return { icon: '🥈', text: T('medal25'), color: '#e2e8f0' };
+      if (score >= 10) return { icon: '🥉', text: T('medal10'), color: '#fb923c' };
       return null;
     }
 
-    function endFlappy(title, reason) {
+    function endFlappy(kind) {
       if (game.mode === 'OVER') return;
       game.mode = 'OVER';
+      game.overKind = kind;
       const wasRecord = game.newRecord;
       playTone(155, 'sawtooth', 0.28, 0.17, 50);
       addParticles(game.birdX, game.birdY, getSkin().body, 20);
@@ -714,8 +831,8 @@
       $('overRank').classList.add('hidden');
       syncWorld(false);
 
-      $('overTitle').textContent = title;
-      $('overReason').textContent = reason;
+      $('overTitle').textContent = T(kind + 'Title');
+      $('overReason').textContent = T(kind + 'Reason');
       $('finalScore').textContent = game.score;
       $('finalBest').textContent = best;
       $('finalCoins').textContent = game.runCoins;
@@ -789,7 +906,7 @@
     $('shareBtn').addEventListener('click', async (e) => {
       e.stopPropagation();
       const medal = medalFor(game.score);
-      const text = `🦉 جبت ${game.score} نقطة بلعبة Hoot Hop${medal ? ' وحصلت ' + medal.icon : ''}! تكدر تتخطاني؟ 😏`;
+      const text = T('share', game.score, medal ? medal.icon : '');
       if (window.HootHopApp) {
         window.HootHopApp.share(text);
       } else if (navigator.share) {
@@ -797,8 +914,8 @@
       } else {
         try {
           await navigator.clipboard.writeText(text + ' ' + location.href);
-          e.target.textContent = '✅ انسخت!';
-          setTimeout(() => { e.target.textContent = '📤 تحدى أصدقائك'; }, 2000);
+          e.target.textContent = T('copied');
+          setTimeout(() => { e.target.textContent = T('challenge'); }, 2000);
         } catch (err) {}
       }
     });
@@ -882,17 +999,17 @@
 
         const nameEl = document.createElement('div');
         nameEl.className = 'text-xs font-black text-white';
-        nameEl.textContent = item.name;
+        nameEl.textContent = itemName(item);
         card.appendChild(nameEl);
 
         const btn = document.createElement('button');
         btn.type = 'button';
         if (selected) {
           btn.className = 'text-[11px] font-black text-violet-300 bg-violet-500/15 border border-violet-500/50 rounded-xl px-3 py-1.5';
-          btn.textContent = isSkins ? '✓ مختارة' : '✓ لابسها';
+          btn.textContent = isSkins ? T('selected') : T('wearing');
         } else if (owned) {
           btn.className = 'text-[11px] font-black text-slate-950 bg-gradient-to-l from-violet-400 to-fuchsia-400 rounded-xl px-3 py-1.5 active:scale-95';
-          btn.textContent = isSkins ? 'اختارها' : 'البسها';
+          btn.textContent = isSkins ? T('choose') : T('wear');
           btn.addEventListener('click', () => {
             if (isSkins) currentSkinId = item.id; else currentHatId = item.id;
             saveWallet();
@@ -901,7 +1018,7 @@
           });
         } else if (premium) {
           btn.className = 'text-[11px] font-black text-white bg-gradient-to-l from-indigo-500 to-purple-600 rounded-xl px-3 py-1.5 active:scale-95';
-          btn.textContent = '💎 قريباً';
+          btn.textContent = T('soon');
           btn.disabled = true;
         } else {
           const canAfford = coins >= item.price;
@@ -909,7 +1026,7 @@
           btn.textContent = `🪙 ${item.price}`;
           btn.addEventListener('click', () => {
             if (coins < item.price) {
-              btn.textContent = '❌ عملات ناقصة';
+              btn.textContent = T('notEnough');
               setTimeout(() => { btn.textContent = `🪙 ${item.price}`; }, 1200);
               return;
             }
@@ -1004,7 +1121,7 @@
 
       if (game.birdY + 15 >= groundY) {
         game.birdY = groundY - 15;
-        endFlappy('سقطت على الأرض!', 'انقر بانتظام لإبقاء البومة محلقة');
+        endFlappy('ground');
         return;
       }
 
@@ -1042,7 +1159,7 @@
         const hitTop = game.birdY - 13 < p.topH;
         const hitBot = game.birdY + 13 > p.botY;
         if (hitX && (hitTop || hitBot)) {
-          endFlappy('صدمتك شجرة!', 'اعبر من الفتحة بين الجذعين بدقة');
+          endFlappy('tree');
           return;
         }
 
@@ -1295,7 +1412,34 @@
       requestAnimationFrame(loop);
     }
 
+    // يبدّل كل نصوص اللعبة واتجاه الصفحة
+    function applyLang() {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = T(el.dataset.i18n); });
+      document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', T(el.dataset.i18nAria)); });
+      $('langBtn').textContent = lang === 'ar' ? 'EN' : 'ع';
+      $('gamesCount').textContent = games > 0 ? T('gamesCount', games) : '';
+      renderMenuTop();
+      if (game.mode === 'SHOP') renderShop();
+      if (game.mode === 'BOARD') renderBoard();
+      if (game.mode === 'OVER' && game.overKind) {
+        $('overTitle').textContent = T(game.overKind + 'Title');
+        $('overReason').textContent = T(game.overKind + 'Reason');
+        const medal = medalFor(game.score);
+        if (medal) $('medalText').textContent = medal.text;
+        if (world.state === 'ok' && world.rank > 0) $('overRank').textContent = T('worldRank', world.rank);
+      }
+    }
+    $('langBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      lang = lang === 'ar' ? 'en' : 'ar';
+      localStorage.setItem('hoot_hop_lang', lang);
+      applyLang();
+    });
+
     window.onload = function () {
+      applyLang();
       game.birdX = Math.min(Math.max(width * 0.24, 75), 185);
       game.birdY = height * 0.46;
       goMenu();
