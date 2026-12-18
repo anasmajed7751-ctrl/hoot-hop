@@ -1,14 +1,14 @@
 {
-  "name": "Hoot Hop",
-  "short_name": "Hoot Hop",
+  "name": "Noctu",
+  "short_name": "Noctu",
   "description": "لعبة البومة الليلية — اقفز بين جذوع الأشجار، اجمع العملات، وافتح أشكال وقبعات نادرة",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b1628",
-  "theme_color": "#0b1628",
+  "background_color": "#041a1f",
+  "theme_color": "#041a1f",
   "icons": [
     {
       "src": "icon-192.png",
